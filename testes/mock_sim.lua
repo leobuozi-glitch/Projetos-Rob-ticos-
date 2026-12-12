@@ -43,13 +43,13 @@ M.paredes = {{-1, -1.5, 3.5, -1.5}, {3.5, -1.5, 3.5, 2.5}, {3.5, 2.5, -1, 2.5}, 
 -- frame do chassi girado +90 graus em relação ao robô (testa o cálculo do base_link)
 local CH_OFF = rz(math.pi / 2)
 -- juntas no frame do CHASSI: robô-esquerda = chassi -x ; eixo z da junta esquerda aponta para robô +y
--- (=> sinal -1) e o da direita aponta para robô -y (=> sinal +1)
+-- (=> sinal +1) e o da direita aponta para robô -y (=> sinal -1)
 local Rx90 = {1,0,0,0, 0,0,-1,0, 0,1,0,0}          -- leva z para -y
 local Rxm90 = {1,0,0,0, 0,0,1,0, 0,-1,0,0}         -- leva z para +y
 M.obj = {
     [1] = {nome = '/chassi_dyn', parent = -1},
-    [2] = {nome = '/chassi_dyn/j_roda_l', parent = 1, rel = mul(inv(CH_OFF), mul(tr(0, M.L/2, 0), Rxm90)), vel = 0},
-    [3] = {nome = '/chassi_dyn/j_roda_r', parent = 1, rel = mul(inv(CH_OFF), mul(tr(0, -M.L/2, 0), Rx90)), vel = 0},
+    [2] = {nome = '/chassi_dyn/j_roda_r', parent = 1, rel = mul(inv(CH_OFF), mul(tr(0, M.L/2, 0), Rxm90)), vel = 0},
+    [3] = {nome = '/chassi_dyn/j_roda_l', parent = 1, rel = mul(inv(CH_OFF), mul(tr(0, -M.L/2, 0), Rx90)), vel = 0},
     [4] = {nome = '/Floor', parent = -1, rel = tr(0, 0, 0), shape = true, bb = {10, 10, 0.001}},
     [5] = {nome = '/Wall', parent = -1, rel = mul(tr(1.75, 0.6, 0.1), rz(0)), shape = true, bb = {0.5, 0.02, 0.2}},
 }
@@ -164,8 +164,8 @@ package.preload['simROS2'] = function() return simROS2 end
 
 -- física ideal: integra a pose real com as velocidades das juntas
 function M.fisica()
-    local sLreal = -1   -- junta esquerda com z para +y do robô
-    local sRreal = 1
+    local sLreal = 1    -- junta esquerda com z para +y do robô (frente = rotação em +y)
+    local sRreal = -1
     local wl = sLreal * M.obj[2].vel
     local wr = sRreal * M.obj[3].vel
     local v = M.R * (wl + wr) / 2

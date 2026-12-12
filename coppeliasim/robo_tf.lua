@@ -201,7 +201,8 @@ function sysCall_init()
 
     P.L = (R.L and R.L > 0) and R.L or ((Lmed > 0.01) and Lmed or R.L_padrao)
 
-    -- sinal de cada junta: rodar para frente = rotação em torno de -y do base_link
+    -- sinal de cada junta: rodar para frente = rotação em torno de +y do base_link
+    -- (v_centro = w x (r z) = +x  =>  w = +y)
     local T_wb = mulM(Mw, T_cb)
     local function sinal(h)
         local Mbj = mulM(invM(T_wb), sim.getObjectMatrix(h, sim.handle_world))
@@ -209,7 +210,7 @@ function sysCall_init()
         if math.abs(zy) < 0.5 then
             sim.addLog(sim.verbosity_scriptwarnings, 'Eixo da junta nao esta alinhado com y do base_link!')
         end
-        return (zy < 0) and 1 or -1
+        return (zy > 0) and 1 or -1
     end
     sL, sR = sinal(hL), sinal(hR)
 

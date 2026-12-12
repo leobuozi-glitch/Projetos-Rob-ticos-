@@ -8,8 +8,9 @@
 robo:
   # nomes dos objetos na cena do CoppeliaSim
   obj_chassi: "/chassi_dyn"
-  obj_junta_esq: "/chassi_dyn/j_roda_l"
-  obj_junta_dir: "/chassi_dyn/j_roda_r"
+  # na cena, a junta j_roda_l fica do lado DIREITO do robô (frente = lado dos sonares "frente")
+  obj_junta_esq: "/chassi_dyn/j_roda_r"
+  obj_junta_dir: "/chassi_dyn/j_roda_l"
   # geometria do CAD do grupo (raio da roda e distância entre rodas)
   # L: 0 => medido automaticamente na cena (distância entre as juntas)
   r: 0.034

@@ -74,7 +74,7 @@ def main():
     assert max(abs(wl), abs(wr)) <= g.P.wMax + 1e-9 and wr > wl
     print('saturacao OK: (0.3 m/s, 2 rad/s) ->', round(wl, 3), round(wr, 3))
     print('sinais das juntas:', g.sL, g.sR, '| L =', g.P.L)
-    assert g.sL == -1 and g.sR == 1
+    assert g.sL == 1 and g.sR == -1
 
     # 2) execuções completas (mesmos nomes do script real)
     for nome, tipo, ruido, dec, dur in [
