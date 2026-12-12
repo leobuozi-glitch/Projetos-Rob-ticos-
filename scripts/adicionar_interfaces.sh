@@ -35,7 +35,7 @@ cd "$WS"
 if [ "$novas" = 1 ]; then rm -rf build/sim_ros2_interface install/sim_ros2_interface; fi
 colcon build --packages-select sim_ros2_interface \
   --cmake-args -DCMAKE_BUILD_TYPE=Release -DPython3_EXECUTABLE=/usr/bin/python3
-cp "$WS/build/sim_ros2_interface/libsimROS2.so" "$COPPELIASIM_ROOT_DIR/libsimROS2.so"
+[ "$WS/build/sim_ros2_interface/libsimROS2.so" -ef "$COPPELIASIM_ROOT_DIR/libsimROS2.so" ] || cp "$WS/build/sim_ros2_interface/libsimROS2.so" "$COPPELIASIM_ROOT_DIR/libsimROS2.so"
 if ldd "$COPPELIASIM_ROOT_DIR/libsimROS2.so" | grep "not found"; then
   echo "ATENCAO: dependencias nao encontradas (carregue o ambiente do ROS 2)"; exit 1
 fi

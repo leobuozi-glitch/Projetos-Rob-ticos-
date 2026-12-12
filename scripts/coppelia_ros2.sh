@@ -11,6 +11,12 @@ source /opt/ros/lyrical/setup.bash
 WS="${ROS2_WS:-$HOME/ros2_ws}"
 [ -f "$WS/install/setup.bash" ] && source "$WS/install/setup.bash"
 export ROBO_TF_DIR="$REPO"
+# add-on que roda coppeliasim/robo_tf.lua sem editar a cena (desativa scriptcarro/scriptsensor)
+if [ "${ROBO_TF_ADDON:-1}" = "1" ]; then
+  mkdir -p "$COPPELIASIM_ROOT_DIR/addOns"
+  cp "$REPO/coppeliasim/robo_tf_addon.lua" "$COPPELIASIM_ROOT_DIR/addOns/Robo TF trabalho final.lua"
+  export ROBO_TF_ADDON=1
+fi
 CENA="${ROBO_CENA:-$REPO/coppeliasim/carrinho.ttt}"
 cd "$COPPELIASIM_ROOT_DIR"
 exec ./coppeliaSim.sh "$@" "$CENA"

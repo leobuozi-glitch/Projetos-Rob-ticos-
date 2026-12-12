@@ -50,7 +50,7 @@ if [ -z "$COPPELIASIM_ROOT_DIR" ]; then
   export COPPELIASIM_ROOT_DIR
 fi
 echo "   COPPELIASIM_ROOT_DIR=$COPPELIASIM_ROOT_DIR"
-"$DEST/scripts/adicionar_interfaces.sh"
+"$DEST/scripts/adicionar_interfaces.sh" || echo "   (aviso no plugin; seguindo)"
 
 echo ">> 5/5 Compilando robo_tf"
 set +u; source /opt/ros/lyrical/setup.bash
@@ -63,7 +63,7 @@ cat <<EOF
 
 Pronto. Próximos passos:
   1) Feche o CoppeliaSim e abra de novo com:  $DEST/scripts/coppelia_ros2.sh
-     No scriptcarro, troque o código pelo de coppeliasim/stub_cena.lua; apague o scriptsensor; salve (Ctrl+S).
+     (o add-on roda o robo_tf.lua e desativa scriptcarro/scriptsensor durante a simulação)
   2) Teste: dê Play, e em outro terminal:  source $WS/install/setup.bash && ros2 launch robo_tf robo.launch.py
             ros2 run teleop_twist_keyboard teleop_twist_keyboard
   3) Experimentos + gráficos (feche o CoppeliaSim antes):  $DEST/scripts/rodar_experimentos.sh

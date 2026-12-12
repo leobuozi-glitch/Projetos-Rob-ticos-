@@ -7,7 +7,7 @@ Robô diferencial do grupo simulado no **CoppeliaSim 4.10** integrado ao **ROS 2
   (cinemática inversa, saturação dos motores e timeout de segurança);
 - estima a própria pose por **odometria** das rodas (com ruído configurável) e publica `/odom` e a TF
   `odom → base_link`;
-- "enxerga" o ambiente com **2 sonares US-100**, publica `sensor_msgs/Range`, converte as leituras
+- "enxerga" o ambiente com **4 sonares US-016**, publica `sensor_msgs/Range`, converte as leituras
   em pontos nos referenciais `base_link` e `odom` e mostra o cone de incerteza no RViz2.
 
 ## Estrutura
