@@ -15,6 +15,9 @@ mkdir -p "$REPO/resultados"
 V=${V:-0.15}; W=${W:-0.8}; LADO=${LADO:-1.0}
 rodar () {  # nome trajetoria ruido decim duracao_s
   local nome=$1 traj=$2 ruido=$3 dec=$4 dur=$5
+  if [ -s "$REPO/resultados/$nome.csv" ] && [ "${REFAZER:-0}" != 1 ]; then
+    echo "=== $nome: ja existe, pulando (REFAZER=1 para refazer) ==="; return
+  fi
   echo "=== $nome (trajetoria=$traj ruido=$ruido decim=$dec) ==="
   ros2 run robo_tf trajetoria --ros-args -p use_sim_time:=true \
       -p tipo:=$traj -p v:=$V -p w:=$W -p lado:=$LADO &
@@ -26,7 +29,8 @@ rodar () {  # nome trajetoria ruido decim duracao_s
   sleep 2
   # -h: sem interface; -s<ms>: inicia e para a simulação após <ms> de tempo simulado; -q: sai ao final
   ROBO_RUN=$nome ROBO_RUIDO=$ruido ROBO_DECIM=$dec \
-    "$REPO/scripts/coppelia_ros2.sh" -h -s$((dur*1000)) -q || true
+    timeout -k 5 $((dur+30)) "$REPO/scripts/coppelia_ros2.sh" -h -s$((dur*1000)) -q || true
+  pkill -f "coppeliaSim.*-h" 2>/dev/null || true
   kill $pid_traj $pid_pts $pid_tf 2>/dev/null || true
   wait 2>/dev/null || true
 }

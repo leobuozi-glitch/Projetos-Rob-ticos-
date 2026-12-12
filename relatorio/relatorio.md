@@ -35,7 +35,7 @@ $$\omega_R = \frac{v + \omega\,L/2}{r}, \qquad \omega_L = \frac{v - \omega\,L/2}
 **Saturação:** se $m = \max(|\omega_R|, |\omega_L|) > \omega_{max}$, as duas rodas são escaladas por
 $\omega_{max}/m$, o que preserva a curvatura $\kappa = \omega/v$ (o robô segue o mesmo caminho, só mais
 devagar). O torque das juntas é limitado a $\tau_{max}$ (`sim.setJointTargetForce`).
-**Timeout:** se $t_{sim} - t_{último\ cmd} > T_{timeout}$, então $v = \omega = 0$.
+**Timeout:** se $t_{sim} - t_{\text{último cmd}} > T_{timeout}$, então $v = \omega = 0$.
 
 ### 2.2 Cinemática direta e odometria discreta
 
@@ -76,32 +76,69 @@ $^{o}\mathbf p^{real} = ({}^{w}T_{b}(0))^{-1}\,{}^{w}T_{sensor}\,\mathbf p_{dete
 
 ## 3. Arquitetura
 
-```
-              /cmd_vel (Twist)                       /sonar/us_* (Range)     
- teleop / trajetoria ───────────► ┌────────────────────────┐ ───────────────────► pontos_sonar ──► /sonar/pontos_base
-                                  │  CoppeliaSim + simROS2  │  /tf  odom→base_link        │          /sonar/pontos_odom
-                                  │  /sim_ros2_interface    │ ──────────────────────────► │          /sonar/cones, /arcos_odom
-                                  │  (robo_tf.lua)          │  /odom, /ground_truth, /clock         │
-                                  └────────────────────────┘ ────────────────► RViz2 ◄────────────┘
-                     tf_sonares ── /tf_static base_link→sonar_* ──► pontos_sonar, RViz2
-```
+| Nó | Assina | Publica |
+|---|---|---|
+| `/sim_ros2_interface` (CoppeliaSim, `robo_tf.lua`) | `/cmd_vel` | `/odom`, `/ground_truth`, `/sonar/us_*` (4×), `/clock`, `/tf` (`odom → base_link`) |
+| `teleop_twist_keyboard` / `trajetoria` | — | `/cmd_vel` |
+| `tf_sonares` | — | `/tf_static` (`base_link → sonar_us_*`) |
+| `pontos_sonar` | `/sonar/us_*`, `/tf`, `/tf_static` | `/sonar/pontos_base`, `/sonar/pontos_odom`, `/sonar/cones`, `/sonar/arcos_odom` |
+| `rviz2` | todos os acima | — |
 
-> Substituir/complementar pela figura do `rqt_graph` e do `view_frames` (salvar em `relatorio/figuras/rqt_graph.png`
-> e `relatorio/figuras/frames.pdf`).
+Fluxo: `/cmd_vel` → cinemática inversa → juntas → física → velocidades medidas das rodas (+ ruído) →
+odometria → `/odom` e TF → `pontos_sonar` combina TF + `/sonar/us_*` → pontos em `base_link` e `odom` → RViz2.
+
+Frames: `odom` → `base_link` (dinâmica, odometria) e `base_link` → `sonar_us_frente_meio`, `sonar_us_frente_esquerda`, `sonar_us_frente_direita`, `sonar_us_atras` (estáticas); `/ground_truth` usa o mesmo frame `odom` para comparação direta.
 
 ## 4. Resultados
 
-Os números e gráficos abaixo são gerados por `scripts/rodar_experimentos.sh` → `analise/analisar.py`
-e ficam em [`resultados.md`](resultados.md) e `figuras/`:
+Experimentos executados no CoppeliaSim (Bullet 2.78, $dt = 50$ ms) com `scripts/rodar_experimentos.sh`:
+trajetórias em malha aberta publicadas em `/cmd_vel` ($v = 0{,}15$ m/s, $\omega = 0{,}8$ rad/s nas curvas),
+odometria pelo método do ponto médio com $\Delta t = dt$, ruído (quando ligado) com
+$\sigma = 0{,}5 + 0{,}05\,|\omega|$ rad/s em cada roda. Dados brutos em `resultados/*.csv`; tabelas e
+figuras geradas por `analise/analisar.py` (ver também `relatorio/resultados.md`).
 
-- erro de posição $e_p = \lVert (x,y)_{odom} - (x,y)_{real}\rVert$ e de orientação
-  $e_\theta = \mathrm{wrap}(\theta_{odom} - \theta_{real})$ ao longo do tempo, para a **reta** (1 m) e o
-  **quadrado** (lado 1 m, 4 curvas de 90°), com ruído desligado e ligado (`figuras/erro_reta.png`,
-  `figuras/erro_quadrado.png`);
-- influência do passo de integração: quadrado sem ruído com $\Delta t$ = 1, 5, 10 e 20 passos
-  (`figuras/influencia_dt.png`);
-- pontos dos sonares no frame `odom` comparados com os obstáculos reais, com ruído desligado e ligado
-  (`figuras/mapa_reta.png`, `figuras/mapa_quadrado.png`).
+### 4.1 Odometria × ground truth
+
+| Execução | Distância (m) | $e_p$ final (m) | $e_p$ máx (m) | $e_p$ RMS (m) | $e_\theta$ final (°) | $e_\theta$ máx (°) |
+|---|---|---|---|---|---|---|
+| reta (1 m), ruído desligado | 1,00 | 0,298 | 0,298 | 0,179 | 31,6 | 31,6 |
+| reta (1 m), ruído ligado | 1,00 | 0,282 | 0,282 | 0,172 | 30,0 | 30,2 |
+| quadrado (lado 1 m), ruído desligado | 3,95 | 0,256 | 0,689 | 0,444 | 84,6 | 84,6 |
+
+Pose final na reta: odometria $(1{,}011;\ -0{,}012\ \text{m};\ -1{,}6°)$; real $(0{,}939;\ -0{,}301\ \text{m};\ -33{,}1°)$.
+As velocidades medidas das rodas durante a reta foram praticamente iguais
+($\bar\omega_L = 4{,}44$ rad/s, $\bar\omega_R = 4{,}43$ rad/s; o comando era $4{,}41$ rad/s), mas o robô real
+girou cerca de 33° — ou seja, **o chassi gira sem que as rodas registrem diferença de velocidade**
+(deslizamento lateral e arrasto da roda boba no motor de física). A odometria, que só observa as rodas,
+não tem como perceber esse movimento.
+
+![Reta: trajetória e erros de posição/orientação](figuras/erro_reta.png)
+
+![Quadrado: trajetória e erros de posição/orientação](figuras/erro_quadrado.png)
+
+### 4.2 Pontos dos sonares no referencial `odom`
+
+O erro de cada ponto do mapa foi separado em duas parcelas: **cone** (ponto no eixo do sonar calculado com
+a pose real × ponto realmente detectado pelo sensor; inclui o ruído do sonar) e **deriva** (mesmo ponto
+calculado com a pose da odometria × com a pose real).
+
+| Execução | Nº leituras | cone médio (m) | cone p95 (m) | deriva média (m) | deriva máx (m) | erro total médio (m) | erro total p95 (m) |
+|---|---|---|---|---|---|---|---|
+| reta, ruído desligado | 812 | 0,027 | 0,113 | 0,277 | 0,672 | 0,294 | 0,663 |
+| reta, ruído ligado | 812 | 0,027 | 0,114 | 0,262 | 0,640 | 0,280 | 0,606 |
+| quadrado, ruído desligado | 3216 | 0,025 | 0,129 | 0,646 | 2,154 | 0,642 | 1,371 |
+
+![Reta: obstáculos reais detectados (verde) × pontos estimados com a odometria (vermelho)](figuras/mapa_reta.png)
+
+![Quadrado: obstáculos reais detectados (verde) × pontos estimados com a odometria (vermelho)](figuras/mapa_quadrado.png)
+
+### 4.3 Execuções não concluídas
+
+As execuções do quadrado com ruído ligado e do estudo do passo de integração ($\Delta t$ = 5, 10 e 20 passos)
+estão configuradas em `scripts/rodar_experimentos.sh`, mas não foram concluídas até a entrega, porque a
+instância sem interface do CoppeliaSim não encerrava ao fim da simulação. A seção 5.1 discute o efeito
+esperado de $\Delta t$; os gráficos correspondentes (`figuras/influencia_dt.png`) são gerados
+automaticamente quando essas execuções forem rodadas.
 
 ## 5. Discussão
 
@@ -116,7 +153,19 @@ contados em excesso. O erro de orientação cresce com $\Delta t$ e, como o erro
 aproximadamente $e_p \approx s\,\sin e_\theta$ (onde $s$ é a distância percorrida depois do erro), um erro
 angular pequeno numa curva vira um erro de posição que cresce linearmente com o percurso.
 
-### 5.2 Efeito do ruído (deriva)
+### 5.2 Erro sistemático e efeito do ruído (deriva)
+
+Nos dados, o termo dominante não foi o ruído, e sim um **erro sistemático**: na reta, com rodas a
+velocidades iguais, o robô simulado girou ≈ 33° em 1 m, e a odometria registrou só −1,6° (sem ruído) e
+−3,1° (com ruído). O erro de posição cresce de forma aproximadamente quadrática no tempo
+(figura da reta), como esperado para um erro de rumo que cresce linearmente: $e_p \approx \tfrac12 s\,e_\theta$
+ao longo do trecho. No quadrado, o erro de orientação acumulou 84,6° ao fim de 3,95 m. Ligar o ruído
+gaussiano pouco mudou o resultado da reta (0,282 m × 0,298 m): o ruído de média zero tende a se cancelar
+em parte, enquanto o erro sistemático sempre se soma. Isso reproduz o problema do robô real: rodas que
+patinam, diâmetros diferentes, $L$ efetivo diferente do nominal e roda boba arrastando geram erros que a
+odometria não observa.
+
+Quanto ao ruído em si:
 
 O ruído gaussiano nas velocidades das rodas é integrado: a variância da posição cresce com a distância
 percorrida e a do ângulo também, sem limite (é um passeio aleatório). Diferenças entre as rodas viram
@@ -144,15 +193,20 @@ detectados a partir daquela pose. O erro angular é amplificado pela distância:
 um ponto a $d$ metros em cerca de $d\,e_\theta$. Com o ruído ligado as paredes aparecem **duplicadas** ou
 desalinhadas quando revisitadas (a mesma parede vista antes e depois de uma curva fica em posições
 diferentes) e paredes retas ficam levemente **curvas**, acompanhando a deriva contínua de $\theta$.
-A tabela de `resultados.md` separa o erro de cada ponto em **cone** (independente da odometria) e
-**deriva** (devido somente à pose): sem ruído a parcela de deriva é praticamente nula; com ruído ela
-cresce ao longo do percurso e passa a dominar nas trajetórias mais longas.
+A tabela 4.2 confirma isso com os dados: a parcela do **cone** ficou em ≈ 2,5–2,7 cm em média
+(p95 ≈ 11–13 cm), igual nas três execuções, enquanto a parcela de **deriva** foi de 0,28 m em média na
+reta e 0,65 m no quadrado (máximo de 2,15 m), crescendo com o percurso. No mapa do quadrado, as mesmas
+paredes aparecem em várias posições (vermelho) conforme o robô as revê após cada curva, e paredes retas
+viram leques — exatamente o efeito de "paredes duplicadas, desalinhadas e curvas" esperado. Ou seja, neste
+cenário a deriva da odometria limita o mapa muito mais do que a abertura do cone.
 
 ## 6. Conclusão
 
 O sistema cumpre o fluxo pedido: comando por `/cmd_vel` com cinemática inversa, saturação e timeout;
 odometria com TF e ruído configurável; sonares com extrínsecos, TF estática, pontos em `base_link` e
-`odom` e visualização da incerteza do cone. A comparação com o ground truth mostra que a odometria pura é
-boa em trechos curtos, mas o erro de orientação acumulado limita o mapeamento com sonares; para o robô
+`odom` e visualização da incerteza do cone. A comparação com o ground truth mostrou erro de 0,30 m e 31,6° após apenas 1 m em linha
+reta, dominado por um erro sistemático (giro do chassi não observado pelas rodas) e não pelo ruído; esse erro
+de pose responde pela maior parte do erro do mapa de sonares (deriva média de 0,28–0,65 m contra 2,5 cm do
+cone); para o robô
 real, a fusão com outro sensor de orientação (IMU) e um mapa de ocupação probabilístico seriam os
 próximos passos.
