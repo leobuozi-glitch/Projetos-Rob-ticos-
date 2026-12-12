@@ -20,8 +20,7 @@ mkdir -p "$DEST"
 if [ "$(realpath "$DEST")" != "$ORIGEM" ]; then
   # copia tudo menos o .git da origem (mantém o .git que já existir no destino)
   (cd "$ORIGEM" && tar --exclude=.git -cf - .) | (cd "$DEST" && tar -xf -)
-  # remove a estrutura antiga, agora guardada em legado/
-  rm -rf "$DEST/ros2" "$DEST/coppeliasim/scriptcarro.lua" "$DEST/coppeliasim/scriptsensor.lua"
+  # os arquivos antigos (ros2/, scripts .lua) são mantidos; a cópia em legado/ é só referência
 fi
 find "$DEST" -name '*.sh' -exec chmod +x {} +
 
