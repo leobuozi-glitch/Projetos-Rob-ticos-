@@ -37,7 +37,13 @@ git log --oneline | head -3
 
 echo ">> 3/5 Ligando o pacote ao workspace $WS"
 mkdir -p "$WS/src"
+# versão anterior copiada para o workspace (mesmo pacote robo_tf) sai do src para não duplicar
+if [ -d "$WS/src/trabalho_final" ]; then
+  mv "$WS/src/trabalho_final" "$HOME/trabalho_final_antigo_$(date +%H%M%S)"
+  echo "   ~/ros2_ws/src/trabalho_final movido para fora do workspace"
+fi
 [ -e "$WS/src/trabalho_robotica" ] || ln -s "$DEST" "$WS/src/trabalho_robotica"
+rm -rf "$WS/build/robo_tf" "$WS/install/robo_tf"
 
 echo ">> 4/5 Interfaces do simROS2"
 if [ -z "$COPPELIASIM_ROOT_DIR" ]; then
