@@ -1,0 +1,127 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+      Cell Size: 0.5
+      Plane Cell Count: 20
+      Reference Frame: <Fixed Frame>
+    - Class: rviz_default_plugins/TF
+      Name: TF
+      Enabled: true
+      Show Names: true
+      Show Axes: true
+      Marker Scale: 0.3
+    - Class: rviz_default_plugins/Odometry
+      Name: Odometria (/odom)
+      Enabled: true
+      Topic:
+        Value: /odom
+      Keep: 200
+      Position Tolerance: 0.05
+      Angle Tolerance: 0.2
+      Shape:
+        Value: Arrow
+        Color: 255; 25; 0
+        Shaft Length: 0.15
+        Shaft Radius: 0.01
+        Head Length: 0.04
+        Head Radius: 0.025
+      Covariance:
+        Value: false
+    - Class: rviz_default_plugins/Odometry
+      Name: Ground truth (/ground_truth)
+      Enabled: true
+      Topic:
+        Value: /ground_truth
+      Keep: 200
+      Position Tolerance: 0.05
+      Angle Tolerance: 0.2
+      Shape:
+        Value: Arrow
+        Color: 0; 200; 0
+        Shaft Length: 0.15
+        Shaft Radius: 0.01
+        Head Length: 0.04
+        Head Radius: 0.025
+      Covariance:
+        Value: false
+    - Class: rviz_default_plugins/Range
+      Name: Sonar us_frente_meio
+      Enabled: true
+      Topic:
+        Value: /sonar/us_frente_meio
+      Color: 255; 255; 255
+      Alpha: 0.3
+    - Class: rviz_default_plugins/Range
+      Name: Sonar us_frente_esquerda
+      Enabled: true
+      Topic:
+        Value: /sonar/us_frente_esquerda
+      Color: 255; 255; 255
+      Alpha: 0.3
+    - Class: rviz_default_plugins/Range
+      Name: Sonar us_frente_direita
+      Enabled: true
+      Topic:
+        Value: /sonar/us_frente_direita
+      Color: 255; 255; 255
+      Alpha: 0.3
+    - Class: rviz_default_plugins/Range
+      Name: Sonar us_atras
+      Enabled: true
+      Topic:
+        Value: /sonar/us_atras
+      Color: 255; 255; 255
+      Alpha: 0.3
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Pontos em base_link
+      Enabled: true
+      Topic:
+        Value: /sonar/pontos_base
+      Style: Spheres
+      Size (m): 0.03
+      Color Transformer: FlatColor
+      Color: 255; 0; 255
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Pontos acumulados em odom
+      Enabled: true
+      Topic:
+        Value: /sonar/pontos_odom
+      Style: Points
+      Size (Pixels): 3
+      Color Transformer: FlatColor
+      Color: 0; 120; 255
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Cones dos sonares
+      Enabled: true
+      Topic:
+        Value: /sonar/cones
+    - Class: rviz_default_plugins/Marker
+      Name: Arcos de incerteza (odom)
+      Enabled: false
+      Topic:
+        Value: /sonar/arcos_odom
+  Global Options:
+    Fixed Frame: odom
+    Background Color: 48; 48; 48
+    Frame Rate: 30
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+    - Class: rviz_default_plugins/Measure
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Name: Current View
+      Scale: 120
+      X: 0.5
+      Y: 0
+    Saved: ~
+Window Geometry:
+  Width: 1400
+  Height: 900

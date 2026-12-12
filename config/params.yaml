@@ -1,0 +1,70 @@
+# =====================================================================
+#  Parâmetros do sistema — Trabalho Final de Projetos Robóticos (UFSJ)
+#  Lido pelo script Lua do CoppeliaSim (coppeliasim/robo_tf.lua) e pelos
+#  nós ROS 2 (robo_tf/*.py). Formato: no máximo 2 níveis "chave: valor".
+#  Unidades SI (m, s, rad, N.m), ângulos de sonar em graus.
+# =====================================================================
+
+robo:
+  # nomes dos objetos na cena do CoppeliaSim
+  obj_chassi: "/chassi_dyn"
+  obj_junta_esq: "/chassi_dyn/j_roda_l"
+  obj_junta_dir: "/chassi_dyn/j_roda_r"
+  # geometria do CAD do grupo (raio da roda e distância entre rodas)
+  # L: 0 => medido automaticamente na cena (distância entre as juntas)
+  r: 0.034
+  L: 0.188
+  L_padrao: 0.188
+  # motor MDC800R / TT 1:48 (6 V): ~200 rpm sem carga -> 20.94 rad/s
+  # torque de stall ~0.8 kgf.cm = 0.078 N.m
+  w_roda_max: 20.94
+  torque_max: 0.078
+  # timeout de segurança: para o robô se não chegar /cmd_vel (s)
+  timeout_cmd: 0.5
+
+odometria:
+  # integração discreta: "euler" ou "ponto_medio"
+  metodo: "ponto_medio"
+  # integra a cada N passos da simulação (Δt_odom = N * dt_sim)
+  decimacao: 1
+  # ruído gaussiano na MEDIDA da velocidade das rodas (rad/s)
+  ruido_ligado: false
+  ruido_sigma: 0.5
+  # parcela proporcional do desvio (sigma_total = sigma + k*|w|)
+  ruido_k: 0.05
+  semente: 42
+  frame_odom: "odom"
+  frame_base: "base_link"
+
+simulacao:
+  publicar_clock: true
+  tempo_real: true
+  # grava CSV em resultados/<nome_execucao>.csv
+  gravar_csv: true
+  nome_execucao: "manual"
+
+sonares:
+  # modelo US-016 (aula CoppeliaSim): faixa 2 cm a 3 m, abertura ~15 graus (0.26 rad)
+  # precisão ~ 0.3 cm + 1 % (tratada como 2 sigma)
+  # Os 4 sensores de proximidade já existem na cena: /chassi_dyn/<nome>
+  nomes: ["us_frente_meio", "us_frente_esquerda", "us_frente_direita", "us_atras"]
+  min_range: 0.02
+  max_range: 3.0
+  fov_graus: 15.0
+  ruido_ligado: true
+  # leitura fora da faixa útil -> range = +inf (REP 117)
+  # true: usa a pose dos sensores da cena (extrínsecos do CAD) e grava
+  #       config/extrinsecos_cena.yaml, lido pelo nó tf_sonares (TF estática)
+  extrinsecos_da_cena: true
+  # valores de reserva [x, y, z, roll, pitch, yaw] (m, graus), usados só se
+  # o sensor não existir na cena (aí ele é criado pelo script)
+  us_frente_meio: [0.10, 0.0, 0.03, 0.0, 0.0, 0.0]
+  us_frente_esquerda: [0.09, 0.05, 0.03, 0.0, 0.0, 30.0]
+  us_frente_direita: [0.09, -0.05, 0.03, 0.0, 0.0, -30.0]
+  us_atras: [-0.08, 0.0, 0.03, 0.0, 0.0, 180.0]
+
+pontos:
+  # número máximo de pontos acumulados no referencial odom
+  max_pontos: 20000
+  # grava CSV dos pontos em odom (vazio = não grava)
+  csv_pontos: ""
