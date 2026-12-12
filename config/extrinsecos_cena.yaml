@@ -1,0 +1,7 @@
+# Gerado automaticamente por coppeliasim/robo_tf.lua a partir da cena
+# extrinsecos base_link -> sonar: [x, y, z, roll, pitch, yaw] (m, graus)
+sonares:
+  us_frente_meio: [-0.1450, 0.0060, 0.0317, 90.00, 0.00, -180.00]
+  us_frente_esquerda: [-0.1240, 0.0640, 0.0317, 110.00, 0.00, 140.00]
+  us_frente_direita: [-0.1230, -0.0580, 0.0307, 101.51, 0.00, -150.50]
+  us_atras: [0.0450, 0.0030, 0.0327, -95.02, -4.98, 0.44]
