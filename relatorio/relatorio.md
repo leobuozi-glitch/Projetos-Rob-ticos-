@@ -1,7 +1,7 @@
 # Relatório — Trabalho Final de Projetos Robóticos
 
 **Disciplina:** EMT0118 – Projetos Robóticos (UFSJ) · **Prof.:** Filipe A. S. Rocha
-**Grupo:** Lucas Tateishi, Leonardo Budzi
+**Grupo:** Lucas Tateishi, Leonardo Buozi
 
 ## 1. Visão geral
 

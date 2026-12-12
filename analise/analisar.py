@@ -30,7 +30,7 @@ def carregar(caminho):
     with open(caminho, encoding='utf-8') as f:
         meta = f.readline().lstrip('# ').strip()
         cab = f.readline().strip().split(',')
-    dados = np.genfromtxt(caminho, delimiter=',', skip_header=2)
+    dados = np.genfromtxt(caminho, delimiter=',', skip_header=2, invalid_raise=False)
     d = {c: dados[:, i] for i, c in enumerate(cab)}
     d['_meta'] = meta
     d['ep'] = np.hypot(d['x_odom'] - d['x_gt'], d['y_odom'] - d['y_gt'])
@@ -205,9 +205,14 @@ def main():
             a.plot(d['x_odom'], d['y_odom'], 'b--', lw=1, label='trajetória odometria')
             a.set(xlabel='x [m]', ylabel='y [m]',
                   title=f"{traj} – {'ruído ligado' if 'ruido1' in k else 'ruído desligado'}")
-            a.axis('equal')
+            xs_ = np.concatenate([d['x_gt'], d['x_odom']] + [d[c] for c in d if c[:4] in ('gtx_', 'ox_u', 'ox_f')])
+            ys_ = np.concatenate([d['y_gt'], d['y_odom']] + [d[c] for c in d if c[:4] in ('gty_', 'oy_u', 'oy_f')])
+            xs_, ys_ = xs_[np.isfinite(xs_)], ys_[np.isfinite(ys_)]
+            a.set_aspect('equal', adjustable='datalim')
+            a.set_xlim(xs_.min() - .3, xs_.max() + .3)
+            a.set_ylim(ys_.min() - .3, ys_.max() + .3)
             a.grid(alpha=.3)
-            a.legend(fontsize=8, loc='best')
+            a.legend(fontsize=7, loc='upper left', framealpha=.8)
             dm = decomposicao_mapa(d, ext)
             if dm:
                 md.append(f"| {k} | {dm['n']} | {dm['cone_med']:.3f} | {dm['cone_p95']:.3f} | "
